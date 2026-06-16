@@ -119,3 +119,5 @@ The document should follow this structure:
 | `ARCHITECTURE.md` | Architecture documentation |
 | `PLAN.md` | Implementation plan for GUI |
 | `pyproject.toml` | Project metadata + dependencies |
+| `AGENTS.md` | OpenSpec entry point |
+| `openspec/specs/` | Living specifications |
