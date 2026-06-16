@@ -10,7 +10,9 @@ import os
 import platform
 import subprocess
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import filedialog, messagebox
+
+import customtkinter as ctk
 
 from docx import Document
 
@@ -25,10 +27,10 @@ class ExtractorApp:
     STATE_DATA_READY = "DATA_READY"
     STATE_SAVED = "SAVED"
 
-    def __init__(self, root: tk.Tk) -> None:
+    def __init__(self, root: ctk.CTk) -> None:
         self.root = root
         self.root.title("Extract-Checklist")
-        self.root.minsize(500, 260)
+        self.root.minsize(520, 280)
 
         self._state = self.STATE_IDLE
         self._file_path: str | None = None
@@ -42,57 +44,79 @@ class ExtractorApp:
     # UI construction
     # ----------------------------------------------------------------
     def _build_ui(self) -> None:
-        frame = ttk.Frame(self.root, padding=16)
-        frame.pack(fill=tk.BOTH, expand=True)
+        self.root.grid_columnconfigure(0, weight=1)
+        self.root.grid_rowconfigure(0, weight=1)
+
+        frame = ctk.CTkFrame(self.root, corner_radius=10)
+        frame.grid(row=0, column=0, sticky="nsew", padx=16, pady=16)
+        frame.grid_columnconfigure(1, weight=1)
 
         # -- Browse row --
-        browse_row = ttk.Frame(frame)
-        browse_row.pack(fill=tk.X, pady=(0, 8))
-        self._browse_btn = ttk.Button(browse_row, text="Browse", command=self._on_browse)
-        self._browse_btn.pack(side=tk.LEFT, padx=(0, 8))
-        self._path_label = ttk.Label(browse_row, text="No file selected", foreground="gray")
-        self._path_label.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        self._browse_btn = ctk.CTkButton(
+            frame, text="Browse", width=100, command=self._on_browse
+        )
+        self._browse_btn.grid(row=0, column=0, padx=(0, 8), pady=(0, 8), sticky="w")
+
+        self._path_label = ctk.CTkLabel(
+            frame, text="No file selected", anchor="w", fg_color="transparent"
+        )
+        self._path_label.grid(row=0, column=1, padx=0, pady=(0, 8), sticky="ew")
 
         # -- Generate button --
-        self._gen_btn = ttk.Button(frame, text="Generate", command=self._on_generate)
-        self._gen_btn.pack(fill=tk.X, pady=4)
+        self._gen_btn = ctk.CTkButton(
+            frame, text="Generate", command=self._on_generate
+        )
+        self._gen_btn.grid(row=1, column=0, columnspan=2, pady=4, sticky="ew")
 
         # -- Status label --
-        self._status_label = ttk.Label(frame, text="Ready", foreground="gray")
-        self._status_label.pack(fill=tk.X, pady=4)
+        self._status_label = ctk.CTkLabel(
+            frame, text="Ready", anchor="w", fg_color="transparent"
+        )
+        self._status_label.grid(row=2, column=0, columnspan=2, pady=4, sticky="ew")
 
         # -- Save + Open Folder row --
-        action_row = ttk.Frame(frame)
-        action_row.pack(fill=tk.X, pady=(8, 0))
-        self._save_btn = ttk.Button(action_row, text="Save", command=self._on_save)
-        self._save_btn.pack(side=tk.LEFT, padx=(0, 8))
-        self._open_btn = ttk.Button(action_row, text="Open Folder", command=self._on_open_folder)
-        self._open_btn.pack(side=tk.LEFT)
+        btn_row = ctk.CTkFrame(frame, fg_color="transparent")
+        btn_row.grid(row=3, column=0, columnspan=2, pady=(8, 0), sticky="w")
+        btn_row.grid_columnconfigure(1, weight=1)
+
+        self._save_btn = ctk.CTkButton(
+            btn_row, text="Save", width=100, command=self._on_save
+        )
+        self._save_btn.grid(row=0, column=0, padx=(0, 8))
+
+        self._open_btn = ctk.CTkButton(
+            btn_row, text="Open Folder", width=120, command=self._on_open_folder
+        )
+        self._open_btn.grid(row=0, column=1, padx=0)
 
     # ----------------------------------------------------------------
     # State management
     # ----------------------------------------------------------------
     def _update_buttons(self) -> None:
         """Enable/disable buttons based on current state."""
+        state_disabled = "disabled"
+        state_normal = "normal"
+
+        base = self._open_btn  # any widget to check mode
         if self._state == self.STATE_IDLE:
-            self._gen_btn.config(state=tk.DISABLED)
-            self._save_btn.config(state=tk.DISABLED)
-            self._open_btn.config(state=tk.DISABLED)
+            self._gen_btn.configure(state=state_disabled)
+            self._save_btn.configure(state=state_disabled)
+            self._open_btn.configure(state=state_disabled)
 
         elif self._state == self.STATE_FILE_SELECTED:
-            self._gen_btn.config(state=tk.NORMAL)
-            self._save_btn.config(state=tk.DISABLED)
-            self._open_btn.config(state=tk.DISABLED)
+            self._gen_btn.configure(state=state_normal)
+            self._save_btn.configure(state=state_disabled)
+            self._open_btn.configure(state=state_disabled)
 
         elif self._state == self.STATE_DATA_READY:
-            self._gen_btn.config(state=tk.NORMAL)
-            self._save_btn.config(state=tk.NORMAL)
-            self._open_btn.config(state=tk.NORMAL)
+            self._gen_btn.configure(state=state_normal)
+            self._save_btn.configure(state=state_normal)
+            self._open_btn.configure(state=state_normal)
 
         elif self._state == self.STATE_SAVED:
-            self._gen_btn.config(state=tk.NORMAL)
-            self._save_btn.config(state=tk.NORMAL)
-            self._open_btn.config(state=tk.NORMAL)
+            self._gen_btn.configure(state=state_normal)
+            self._save_btn.configure(state=state_normal)
+            self._open_btn.configure(state=state_normal)
 
     def _set_state(self, new_state: str) -> None:
         self._state = new_state
@@ -109,8 +133,8 @@ class ExtractorApp:
         if not path:
             return
         self._file_path = path
-        self._path_label.config(text=path, foreground="black")
-        self._status_label.config(text="File selected. Click Generate.", foreground="black")
+        self._path_label.configure(text=path)
+        self._status_label.configure(text="File selected. Click Generate.")
         self._set_state(self.STATE_FILE_SELECTED)
 
     def _on_generate(self) -> None:
@@ -123,7 +147,7 @@ class ExtractorApp:
             self._set_state(self.STATE_IDLE)
             return
 
-        self._status_label.config(text="Extracting...", foreground="black")
+        self._status_label.configure(text="Extracting...")
         self.root.update_idletasks()
 
         try:
@@ -133,16 +157,15 @@ class ExtractorApp:
             data = build_output(domains)
         except Exception as exc:
             messagebox.showerror("Extraction Failed", f"Could not extract data from the document.\n\n{exc}")
-            self._status_label.config(text="Extraction failed.", foreground="red")
+            self._status_label.configure(text="Extraction failed.")
             self._set_state(self.STATE_FILE_SELECTED)
             return
 
         self._data = data
         domain_count = len(data)
         subdomain_count = sum(len(d.get("sub_domains", [])) for d in data)
-        self._status_label.config(
-            text=f"Extracted {domain_count} domain(s), {subdomain_count} sub-domain(s).",
-            foreground="black",
+        self._status_label.configure(
+            text=f"Extracted {domain_count} domain(s), {subdomain_count} sub-domain(s)."
         )
         self._set_state(self.STATE_DATA_READY)
 
@@ -169,7 +192,7 @@ class ExtractorApp:
             return
 
         self._last_save_dir = os.path.dirname(path)
-        self._status_label.config(text=f"Saved to {os.path.basename(path)}", foreground="black")
+        self._status_label.configure(text=f"Saved to {os.path.basename(path)}")
         self._set_state(self.STATE_SAVED)
 
     def _on_open_folder(self) -> None:
@@ -192,7 +215,9 @@ class ExtractorApp:
 
 
 def main() -> None:
-    root = tk.Tk()
+    ctk.set_appearance_mode("System")  # auto light/dark
+    ctk.set_default_color_theme("green")
+    root = ctk.CTk()
     ExtractorApp(root)
     root.mainloop()
 
