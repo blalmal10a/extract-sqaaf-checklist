@@ -1,0 +1,45 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "ARCHITECTURE.md",
+    "PLAN.md",
+    "SKILL.md"
+  ],
+  "command": {
+    "extract": {
+      "description": "Extract checklist JSON from a .docx file",
+      "template": "Run the checklist extraction tool on $ARGUMENTS:\n```\npython main.py $ARGUMENTS\n```",
+      "agent": "build"
+    },
+    "gui": {
+      "description": "Run the tkinter GUI for extract-checklist",
+      "template": "Launch the tkinter GUI:\n```\npython gui.py\n```",
+      "agent": "build"
+    },
+    "test": {
+      "description": "Run tests with pytest",
+      "template": "Run the full test suite:\n```\npython -m pytest -v\n```",
+      "agent": "build"
+    },
+    "lint": {
+      "description": "Lint all Python files with ruff",
+      "template": "Run ruff linter on the project:\n```\nuv run ruff check .\n```",
+      "agent": "build"
+    },
+    "format": {
+      "description": "Format all Python files with ruff",
+      "template": "Run ruff formatter on the project:\n```\nuv run ruff format .\n```",
+      "agent": "build"
+    }
+  },
+  "agent": {
+    "gui-builder": {
+      "description": "Builds the tkinter GUI for the extract-checklist tool",
+      "prompt": "You are building a tkinter desktop GUI for the extract-checklist project. Follow the plan in PLAN.md and the architecture in ARCHITECTURE.md. The GUI should import extraction functions from main.py, not duplicate them. Use ttk widgets, maintain the state machine described in ARCHITECTURE.md, and handle cross-platform differences for opening folders."
+    },
+    "extraction-expert": {
+      "description": "Expert on the DOCX extraction logic for checklist data",
+      "prompt": "You are an expert on the extract-checklist DOCX parsing logic. You understand the level mapping (abhilasha/pragati/jagriti), table detection heuristics (subdomain vs question tables), and the domain/sub-domain/question JSON output structure. Use SKILL.md for reference."
+    }
+  }
+}
