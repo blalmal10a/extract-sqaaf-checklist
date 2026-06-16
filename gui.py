@@ -84,7 +84,12 @@ class ExtractorApp:
             self._save_btn.config(state=tk.DISABLED)
             self._open_btn.config(state=tk.DISABLED)
 
-        elif self._state in (self.STATE_DATA_READY, self.STATE_SAVED):
+        elif self._state == self.STATE_DATA_READY:
+            self._gen_btn.config(state=tk.NORMAL)
+            self._save_btn.config(state=tk.NORMAL)
+            self._open_btn.config(state=tk.NORMAL)
+
+        elif self._state == self.STATE_SAVED:
             self._gen_btn.config(state=tk.NORMAL)
             self._save_btn.config(state=tk.NORMAL)
             self._open_btn.config(state=tk.NORMAL)
@@ -168,8 +173,12 @@ class ExtractorApp:
         self._set_state(self.STATE_SAVED)
 
     def _on_open_folder(self) -> None:
-        target = self._last_save_dir
-        if not target:
+        # Prefer the directory of the last saved JSON; fall back to .docx directory
+        if self._last_save_dir:
+            target = self._last_save_dir
+        elif self._file_path:
+            target = os.path.dirname(self._file_path)
+        else:
             messagebox.showinfo("Open Folder", "No folder available. Save a file first.")
             return
 
