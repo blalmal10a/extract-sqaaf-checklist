@@ -1,19 +1,46 @@
 [project]
 name = "extract-checklist"
 version = "0.1.0"
-description = "Add your description here"
+description = "Extract structured domain/sub-domain/question data from assessment checklist .docx files into JSON"
 readme = "README.md"
 requires-python = ">=3.12"
+license = {text = "MIT"}
 dependencies = [
-    "hatchling>=1.30.1",
-    "mcp-server-uv>=0.0.9",
     "python-docx>=1.2.0",
+    "customtkinter>=5.2.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/mbse/parakh/extract-checklist"
+Source = "https://github.com/mbse/parakh/extract-checklist"
 
+[project.scripts]
+extract-checklist = "extract_checklist.main:main"
+extract-checklist-gui = "extract_checklist.gui:main"
+
+[build-system]
+requires = ["hatchling>=1.30.1"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/extract_checklist"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src"]
 
 [dependency-groups]
 dev = [
     "pytest>=9.0.3",
     "ruff>=0.15.16",
 ]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
